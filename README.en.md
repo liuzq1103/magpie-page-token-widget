@@ -1,6 +1,6 @@
 # magpie-page-token-widget
 
-> English · [中文](README.md) · version 0.4.24 (see [CHANGELOG.md](CHANGELOG.md))
+> English · [中文](README.md) · version 0.4.25 (see [CHANGELOG.md](CHANGELOG.md))
 
 An iPhone home screen widget for Magpie, brought in as a plugin: install the plugin, scan a code, and the widget shows the remaining quota and the real token usage of every subscription Magpie knows — Codex, MiniMax, GLM, and whatever you add later.
 
@@ -8,13 +8,13 @@ Installing it needs no install script, no Node.js and no scheduled task, and you
 
 > The numbers come from your own Magpie, and the script holds no key of its own. What the widget shows is still Magpie's own wording.
 
-The plugin page has two columns. The left one holds the scan-to-pair block (the QR code, the pairing address, the countdown, the copy button) and the four steps "On the iPhone". The right one holds the state, the data update, which subscriptions to show, the device management, the network and the advanced settings. On a computer with a dozen network cards the three long lists — "the iPhones in the tailnet", "the network cards of this computer" and "where the phone can connect" — are folded away, and their lids say how many are in there.
+The console shows connection status, Magpie gateway health and the authorized device count at the top. Wide windows show widget settings and subscriptions on the left, with pairing and devices on the right. In narrow windows the QR code comes first. Expand the network diagnostics and advanced settings at the bottom to troubleshoot a connection.
 
 ## What it does
 
 - The plugin page shows a QR code. Scan it with the camera of the iPhone, let Safari open the pairing page, download the widget script, open it with Scriptable and add the widget to the home screen.
 - The widget shows the remaining quota of every subscription, the five-hour and the weekly window in percent, the reset countdown and today's tokens; the last seven days and the rankings by vendor live on the usage page the widget opens. The parameters pick the subscription (`codex`, `minimax`, `glm`, or `codex@<account>`; the names the software itself uses, `zhipu` and `minimax-cn`, work as well; another vendor is written with its own name, such as `qoder-cn`), and can swap the percent for what is used (`\|used`) or back to what is left (`\|remaining`); with no parameter the widget follows the "widget" block of the plugin page.
-- The plugin page is in two columns: the QR code, the pairing address and the four steps "on the iPhone" on the left; on the right, and on a wide window in two columns of their own, the **state**, **data update** (how often it reads), **which subscriptions** (the first row is "all subscriptions", which follows Magpie: a subscription that is added shows up and one that is removed goes away by itself; the rows below it are the ones that are picked, **drag them by the dots on the left into another order**, and **give them a name of your own** under the row; the phone and the widget follow both) and the **widget** (two blocks of their own: **what it shows** — whether the numbers are what is left or what is used, which every size of the widget follows — and **which card the small one shows**, which is for the small widget alone); beside them **device management** (the phones that are paired, each one revoked on its own; a revoked row can be deleted), **network** (the state of the tailnet, the way the connection is made, the network cards of this computer) and **advanced settings** (the port, the gateway, the other things that are rarely changed and only looked at). On a computer with many network cards the three long lists — the network cards, the phones in the tailnet and the addresses the phone may use — are folded away. Everything on the plugin page is saved the moment it is changed, so there is nothing to press; every block says below it whether the last change went through, and a change that did not go through offers a "try again" next to it.
+- Choose remaining or used quota, the refresh interval and the small widget's card in widget settings. Select, reorder and rename accounts in the subscription list. Changes save automatically, with a retry option on failure. For first-time setup, expand the installation steps under the QR code.
 - Tap the widget on the phone and Safari opens the usage page of the phone: the remaining quota of every subscription, today's tokens, the last seven days, the rankings by model, vendor and client, the same numbers the computer shows.
 - The service only reads the local API of Magpie. In the default mode (listening on this computer plus a Tailscale forward) the service opens on this computer only, the phone comes in through the forward of the tailnet, and the tokens stay in the directory of Magpie.
 
@@ -60,7 +60,7 @@ Without the code you can also use "Device management": give a phone a token of i
 
 ## Device management
 
-The list holds every device that was paired: its name, when it was paired, when it was last seen and when it was revoked. Every entry can be renamed and revoked on its own. **Revoking makes that token void at once and keeps the row as a record; a revoked row can then be deleted, and then it is gone from the list.** A phone that is still in use cannot be deleted straight away: revoke it first (revoking is the step that stops it), then delete it. The revoked rows sit at the bottom and are printed faint. To add a phone, press "give this phone a token" and put the token that appears once into the phone.
+Device management shows when each phone was paired and last seen. Rename or revoke devices individually. **Revocation invalidates the token immediately.** Expand the revoked devices list to delete the record. To add a phone manually, expand the manual token section and generate a token. Copy it to the phone while it is visible. It appears only once.
 
 The "pairing log" in the advanced settings is a book on this computer (when, who, from where — no token in it); deleting a device does not wipe that line out.
 
@@ -188,9 +188,9 @@ There is a "disconnect" at the top of the page on the phone: it wipes the token 
 
 The account in a parameter is the account's name as it is right now. The console writes the parameters the widget understands next to every subscription, so one can be copied from there. When an account is renamed the parameter finds nothing, and the small widget is no longer empty: it shows the first card and writes "not found" next to it.
 
-**The name of a subscription**: a card carries the name Magpie gives the vendor itself (`Zhipu GLM`, `MiniMax (China)`, `Qoder CN`), the same name the software shows, not one the plugin made up. To change it, write a name of your own in the field under the row in "which subscriptions"; leave it empty and the name of the software is used. The name belongs to that account, and the page on the phone and the widget both use it.
+**Names and order**. Click the pencil to rename an account. Clear the field to restore its Magpie name. Drag the handle on the left or focus it and press ↑ or ↓ to reorder subscriptions. The phone page and widget use the new names and order on the next refresh.
 
-**A subscription that is added shows up by itself**: the plugin no longer writes down which vendors there are. Every subscription Magpie knows is shown: add one there (Qoder, say) and a row for it appears in "which subscriptions"; tick the first row, "all subscriptions", or tick that row, and it is on the widget at the next refresh; remove one there and it goes away by itself. The first row of that block is "all subscriptions (follow Magpie)" — with it ticked there is no list to keep.
+**Follow Magpie**. Select “All subscriptions” to pick up new subscriptions and remove deleted ones on refresh.
 
 **You can pick while you follow**: unticking a row hides that subscription, and the hiding is remembered — as long as it is still in Magpie, it does not come back by itself. Five subscriptions and you want four of them on the phone (no minimax)? Untick minimax. The order is yours in both ways: drag the dots on the left, the subscriptions that are written down come first in your order, and a new one comes after them.
 
@@ -198,13 +198,13 @@ The account in a parameter is the account's name as it is right now. The console
 
 A subscription you removed from Magpie as a whole is taken off the list of the turned-off ones: it is no longer one of the ones you turned off, and when you add it back it is a new one that you decide about again.
 
-There is a line of small text under that block now, saying whether the plugin follows Magpie or shows only the subscriptions that are ticked. While only the ticked ones are shown, a subscription that is added in Magpie does not come out on its own: it has to be ticked here first.
+Expand the subscription and sorting tips to see the current mode. In manual selection mode, select each new subscription before it can appear on the phone.
 
 While the plugin follows Magpie, the order you have given stays: the subscriptions that are written down come first, in your order, and a new one comes after them. A vendor carries the name Magpie gives it (`Qoder CN`), and the vendor ranking on the phone carries the same name instead of "Unknown".
 
-**The parameter is optional now**: the console has a "widget" block with two blocks of their own — **what it shows** picks whether the number is what is remaining or what is used, and every size of the widget follows it; **which card the small one shows** picks the card of the small widget. Every widget follows that choice, and there is no parameter to type in Scriptable any more. The parameter still works: when it is filled in it wins, for that one widget only; when it is empty the widget listens to the console.
+**Widget parameters are optional**. Widget settings control whether all sizes show remaining or used quota and which card the small widget displays. A Scriptable parameter overrides the console settings for that widget alone.
 
-**What "follows the first one with a number" means**: when the gateway did not report an account for today, that card has only a dash on it (not a zero — "not known"). A small widget that was not told which card to show follows **the first card that has a number for today**. In the "widget" block of the plugin page, an account the gateway did not report today is marked "no number today", and another card can be picked by hand.
+In automatic mode, the small widget shows the first card with data for today. A dash means the gateway has no usage data for that account.
 
 **Yesterday's numbers are not today's**: when the reading that came in is of another day, today's cell stays empty (the widget writes "—", the phone page writes "the usage is not known") — yesterday's numbers are never shown as today's.
 
